@@ -4,61 +4,90 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>The Wound & The Wail</title>
-<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,700;0,900;1,400;1,700&family=IBM+Plex+Mono:wght@300;400;500&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;0,900;1,400;1,700&family=IBM+Plex+Mono:wght@300;400;500&display=swap" rel="stylesheet">
 <style>
-* { margin:0; padding:0; box-sizing:border-box; }
+*, *::before, *::after { margin:0; padding:0; box-sizing:border-box; }
 :root {
-  --ink:#0e0b07; --paper:#f5efe3; --rust:#b84c1a;
-  --amber:#d4880a; --smoke:#8a7f72; --cream:#ede6d6; --deep:#0a0805;
+  --bg:#c8c8c8; --bg-dark:#b8b8b8; --bg-darker:#a8a8a8; --bg-mid:#d4d4d4;
+  --border:#999; --border-light:#aaa; --black:#111; --orange:#c04f00;
+  --blue:#1a5f9a; --muted:#444; --dim:#666;
 }
-body { background:var(--ink); color:var(--paper); font-family:'IBM Plex Mono',monospace; height:100vh; display:flex; flex-direction:column; overflow:hidden; }
-header { padding:1rem 1.5rem 0.75rem; border-bottom:1px solid #2a2318; flex-shrink:0; }
-.h1 { font-family:'Playfair Display',Georgia,serif; font-size:clamp(1.4rem,3vw,2rem); font-style:italic; font-weight:900; letter-spacing:-0.02em; line-height:1; }
-.h1 span { color:var(--rust); }
-.subtitle { font-size:0.55rem; letter-spacing:0.2em; text-transform:uppercase; color:var(--smoke); margin-top:0.3rem; }
-.body { display:flex; flex:1; overflow:hidden; }
+html, body { height:100%; }
+body { background:var(--bg); color:var(--black); font-family:'IBM Plex Mono',monospace; height:100vh; display:flex; flex-direction:column; overflow:hidden; }
 
-/* Track list */
-#tracklist { flex:1; overflow-y:auto; border-right:1px solid #1e1810; }
-.era { padding:0.5rem 1rem 0.3rem; font-size:0.5rem; letter-spacing:0.3em; text-transform:uppercase; color:var(--rust); border-bottom:1px solid #1e1810; background:#0a0805; position:sticky; top:0; z-index:2; }
-.track { display:grid; grid-template-columns:30px 1fr auto; align-items:center; border-bottom:1px solid #1a1510; cursor:pointer; border-left:2px solid transparent; transition:background 0.1s; }
-.track:hover { background:#17130e; }
-.track.active { background:#1e1610; border-left-color:var(--rust); }
-.track-num { text-align:center; font-size:0.58rem; color:#3a3028; padding:0.8rem 0; }
-.track.active .track-num { color:var(--rust); }
-.track-info { padding:0.7rem 0.8rem 0.7rem 0.3rem; min-width:0; }
-.track-title { font-family:'Playfair Display',Georgia,serif; font-size:0.82rem; font-weight:700; color:var(--cream); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
-.track.active .track-title { color:var(--paper); }
-.track-artist { font-size:0.55rem; color:var(--smoke); margin-top:0.1rem; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
-.track-note { font-size:0.5rem; color:#4a4030; font-style:italic; margin-top:0.2rem; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
-.track.active .track-note { color:var(--smoke); }
-.track-dur { padding:0 0.8rem; font-size:0.55rem; color:#3a3028; white-space:nowrap; }
-.track.active .track-dur { color:var(--amber); }
+/* ── Header ──────────────────────────────────────────────────────────────── */
+header { padding:0.9rem 1.5rem 0.75rem; border-bottom:2px solid var(--border); background:var(--bg-dark); flex-shrink:0; display:flex; align-items:baseline; gap:1.5rem; }
+.h1 { font-family:'Playfair Display',Georgia,serif; font-size:clamp(1.6rem,3vw,2.4rem); font-style:italic; font-weight:900; color:var(--black); }
+.h1 span { color:var(--orange); }
+.subtitle { font-size:0.7rem; letter-spacing:0.18em; text-transform:uppercase; color:var(--dim); }
 
-/* Player */
-#player-panel { width:340px; display:flex; flex-direction:column; background:var(--deep); flex-shrink:0; }
-#np-header { padding:1rem 1.2rem 0.8rem; border-bottom:1px solid #1e1810; flex-shrink:0; }
-.np-label { font-size:0.48rem; letter-spacing:0.25em; text-transform:uppercase; color:var(--smoke); margin-bottom:0.4rem; }
-#np-title { font-family:'Playfair Display',Georgia,serif; font-size:0.95rem; font-style:italic; font-weight:700; color:var(--paper); line-height:1.3; margin-bottom:0.2rem; }
-#np-artist { font-size:0.6rem; color:var(--amber); margin-bottom:0.4rem; }
-#np-note { font-size:0.56rem; color:var(--smoke); font-style:italic; line-height:1.5; }
-#video-box { background:#050402; flex-shrink:0; }
-#video-box iframe { display:block; width:100%; aspect-ratio:16/9; border:none; }
-#video-placeholder { width:100%; aspect-ratio:16/9; display:flex; align-items:center; justify-content:center; color:#2a2318; font-size:0.6rem; letter-spacing:0.1em; }
-#ts-bar { display:flex; gap:1.5rem; padding:0.7rem 1.2rem; background:#0d0b08; border-bottom:1px solid #1e1810; flex-shrink:0; }
-.ts-field { display:flex; flex-direction:column; gap:0.15rem; }
-.ts-lbl { font-size:0.45rem; letter-spacing:0.2em; text-transform:uppercase; color:#4a4030; }
-.ts-val { font-size:0.68rem; color:var(--amber); }
-#ctrl-bar { display:flex; gap:0.5rem; padding:0.7rem 1.2rem; border-bottom:1px solid #1e1810; flex-shrink:0; align-items:center; }
-.btn { background:none; border:1px solid #2a2318; color:var(--smoke); padding:0.35rem 0.6rem; font-family:'IBM Plex Mono',monospace; font-size:0.55rem; letter-spacing:0.1em; cursor:pointer; text-transform:uppercase; }
-.btn:hover { border-color:var(--rust); color:var(--paper); }
-#track-counter { margin-left:auto; font-size:0.52rem; color:#3a3028; }
-#queue { flex:1; overflow-y:auto; }
-.queue-label { padding:0.6rem 1.2rem 0.3rem; font-size:0.48rem; letter-spacing:0.25em; text-transform:uppercase; color:#3a3028; }
-.queue-item { padding:0.45rem 1.2rem; cursor:pointer; display:flex; justify-content:space-between; align-items:baseline; gap:0.5rem; }
-.queue-item:hover { background:#0f0d0a; }
-.qi-title { font-family:'Playfair Display',Georgia,serif; font-size:0.65rem; color:#4a4030; flex:1; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
-.qi-artist { font-size:0.5rem; color:#3a3028; white-space:nowrap; }
+/* ── Layout ──────────────────────────────────────────────────────────────── */
+.body { display:flex; flex:1; overflow:hidden; min-height:0; }
+
+/* ── Tracklist ───────────────────────────────────────────────────────────── */
+#tracklist { flex:1; overflow-y:auto; border-right:2px solid var(--border); background:var(--bg); scrollbar-width:thin; min-width:0; }
+.era { padding:0.5rem 1rem 0.3rem; font-size:0.65rem; letter-spacing:0.28em; text-transform:uppercase; color:var(--orange); border-bottom:1px solid var(--border-light); background:var(--bg-darker); position:sticky; top:0; z-index:2; }
+.track { display:grid; grid-template-columns:38px 1fr auto; align-items:center; border-bottom:1px solid var(--border-light); cursor:pointer; border-left:3px solid transparent; transition:background 0.1s; }
+.track:hover { background:var(--bg-mid); }
+.track.active { background:#c04f0018; border-left-color:var(--orange); }
+.track-num { text-align:center; font-size:0.68rem; color:var(--dim); padding:0.9rem 0; }
+.track.active .track-num { color:var(--orange); }
+.track-info { padding:0.75rem 0.9rem 0.75rem 0.35rem; min-width:0; }
+.track-title { font-family:'Playfair Display',Georgia,serif; font-size:1.08rem; font-weight:700; color:var(--black); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+.track-meta { font-size:0.66rem; color:var(--blue); margin-top:0.15rem; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+.track-note { font-size:0.6rem; color:var(--muted); font-style:italic; margin-top:0.18rem; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+.track-dur { padding:0 0.9rem; font-size:0.65rem; color:var(--dim); white-space:nowrap; }
+.track.active .track-dur { color:var(--orange); }
+
+/* ── Player Panel ────────────────────────────────────────────────────────── */
+#player-panel {
+  width: min(520px, 42%); display:flex; flex-direction:column; flex-shrink:0;
+  background:#243347; border-left:2px solid #3a5572; overflow:hidden;
+  --bg-dark:#1c2b3e; --bg-mid:#2e4158; --border:#3a5572; --border-light:#344a62;
+  --black:#dde6ee; --blue:#6baed4; --muted:#8daabf; --dim:#5a7a90;
+  --orange:#d06030;
+}
+
+/* ── Now Playing header ──────────────────────────────────────────────────── */
+#np-header { padding:0.85rem 1.3rem 0.7rem; border-bottom:1px solid var(--border); background:var(--bg-dark); flex-shrink:0; }
+.np-label { font-size:0.58rem; letter-spacing:0.25em; text-transform:uppercase; color:var(--dim); margin-bottom:0.3rem; }
+#np-title { font-family:'Playfair Display',Georgia,serif; font-size:1.2rem; font-style:italic; font-weight:700; color:var(--black); line-height:1.25; margin-bottom:0.18rem; }
+#np-artist { font-size:0.78rem; color:var(--blue); margin-bottom:0.12rem; }
+#np-year-album { font-size:0.62rem; color:var(--dim); }
+
+/* ── Visualizer ──────────────────────────────────────────────────────────── */
+#viz-container { position:relative; background:#060810; flex-shrink:0; }
+#viz-canvas { display:block; width:100%; aspect-ratio:16/9; }
+
+/* Hidden YouTube player (audio only) */
+#yt-container { position:absolute; width:1px; height:1px; overflow:hidden; opacity:0; pointer-events:none; top:0; left:0; }
+
+/* ── Progress ────────────────────────────────────────────────────────────── */
+#progress-container { padding:0.6rem 1.3rem 0.4rem; border-bottom:1px solid var(--border); background:var(--bg-dark); flex-shrink:0; }
+#progress-bar-bg { width:100%; height:5px; background:#3a5572; border-radius:2px; cursor:pointer; }
+#progress-bar-fill { height:100%; background:var(--orange); border-radius:2px; width:0%; pointer-events:none; transition:width 0.2s linear; }
+#time-row { display:flex; justify-content:space-between; margin-top:0.35rem; font-size:0.58rem; color:var(--dim); }
+
+/* ── Controls ────────────────────────────────────────────────────────────── */
+#ctrl-bar { display:flex; gap:0.5rem; padding:0.7rem 1.3rem; border-bottom:1px solid var(--border); background:var(--bg-dark); flex-shrink:0; align-items:center; }
+.btn { background:#1c2b3e; border:1px solid var(--border); color:var(--muted); padding:0.4rem 0.8rem; font-family:'IBM Plex Mono',monospace; font-size:0.68rem; letter-spacing:0.08em; cursor:pointer; text-transform:uppercase; transition:border-color 0.1s, color 0.1s; }
+.btn:hover { border-color:var(--orange); color:var(--black); }
+.btn.play-pause { background:var(--orange); color:#fff; border-color:var(--orange); min-width:80px; }
+.btn.play-pause:hover { background:#a83800; }
+#track-counter { margin-left:auto; font-size:0.62rem; color:var(--dim); }
+
+/* ── Info + Queue (scrollable) ───────────────────────────────────────────── */
+#info-queue { flex:1; overflow-y:auto; background:#243347; }
+#personnel-section { padding:0.7rem 1.3rem 0.5rem; border-bottom:1px solid var(--border-light); }
+.section-label { font-size:0.52rem; letter-spacing:0.25em; text-transform:uppercase; color:var(--dim); margin-bottom:0.4rem; }
+#personnel-list { font-size:0.64rem; color:var(--muted); line-height:1.7; }
+#history-section { padding:0.7rem 1.3rem 0.6rem; border-bottom:1px solid var(--border-light); }
+#history-text { font-size:0.64rem; color:var(--muted); font-style:italic; line-height:1.65; }
+.queue-label { padding:0.6rem 1.3rem 0.3rem; font-size:0.52rem; letter-spacing:0.25em; text-transform:uppercase; color:var(--dim); }
+.queue-item { padding:0.45rem 1.3rem; cursor:pointer; display:flex; justify-content:space-between; gap:0.5rem; transition:background 0.1s; }
+.queue-item:hover { background:var(--bg-mid); }
+.qi-title { font-family:'Playfair Display',Georgia,serif; font-size:0.78rem; color:var(--muted); flex:1; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+.qi-artist { font-size:0.56rem; color:var(--dim); white-space:nowrap; }
 </style>
 </head>
 <body>
@@ -73,132 +102,681 @@ header { padding:1rem 1.5rem 0.75rem; border-bottom:1px solid #2a2318; flex-shri
   <div id="player-panel">
     <div id="np-header">
       <div class="np-label">Now Playing</div>
-      <div id="np-title">Select a track</div>
+      <div id="np-title">Select a track to begin</div>
       <div id="np-artist"></div>
-      <div id="np-note"></div>
+      <div id="np-year-album"></div>
     </div>
-    <div id="video-box">
-      <div id="video-placeholder">NO TRACK LOADED</div>
+    <div id="viz-container">
+      <canvas id="viz-canvas"></canvas>
+      <div id="yt-container">
+        <div id="youtube-player"></div>
+      </div>
     </div>
-    <div id="ts-bar">
-      <div class="ts-field"><div class="ts-lbl">Start</div><div class="ts-val" id="ts-start">—</div></div>
-      <div class="ts-field"><div class="ts-lbl">End</div><div class="ts-val" id="ts-end">—</div></div>
-      <div class="ts-field"><div class="ts-lbl">Duration</div><div class="ts-val" id="ts-dur">—</div></div>
+    <div id="progress-container">
+      <div id="progress-bar-bg" onclick="seek(event)">
+        <div id="progress-bar-fill"></div>
+      </div>
+      <div id="time-row"><span id="time-cur">0:00</span><span id="time-rem">0:00</span></div>
     </div>
     <div id="ctrl-bar">
-      <button class="btn" onclick="prev()">◂ Prev</button>
-      <button class="btn" onclick="replay()">↺ Replay</button>
-      <button class="btn" onclick="next()">Next ▸</button>
-      <div id="track-counter">— / 26</div>
+      <button class="btn" onclick="prevTrack()">◂ Prev</button>
+      <button class="btn play-pause" id="play-btn" onclick="togglePlay()">▶ Play</button>
+      <button class="btn" onclick="nextTrack()">Next ▸</button>
+      <div id="track-counter">— / —</div>
     </div>
-    <div id="queue"></div>
+    <div id="info-queue">
+      <div id="personnel-section">
+        <div class="section-label">Personnel</div>
+        <div id="personnel-list">—</div>
+      </div>
+      <div id="history-section">
+        <div class="section-label">Historical Note</div>
+        <div id="history-text">—</div>
+      </div>
+      <div id="queue"></div>
+    </div>
   </div>
 </div>
 
 <script>
 const tracks = [
-  {era:"Early Voices",title:"West End Blues",artist:"Louis Armstrong",note:"The opening cadenza — cornet as pure cry, no harmonic anchor.",vid:"2anSPJAg3uw",start:0,end:93},
-  {title:"Singin' the Blues (Bix cornet solo)",artist:"Bix Beiderbecke & Trumbauer",note:"Bix enters ~1:05 — reaches past the changes into something else.",vid:"cMjjIPmPxWY",start:65,end:185},
-  {title:"S.O.L. Blues",artist:"Louis Armstrong Hot Seven",note:"Vernacular blues coextensive with melody, 1927.",vid:"Kz1BVE760ac",start:0,end:190},
-  {era:"Swing → Bebop",title:"Blue Lester",artist:"Lester Young",note:"Pres at his most vocal — blues that speaks before key and scale.",vid:"OPteKhaml_g",start:0,end:210},
-  {title:"D. B. Blues",artist:"Lester Young",note:"Post-war Young — darker, more interior. The blues as survivor's report.",vid:"bE-as3A_Krw",start:0,end:200},
-  {title:"Parker's Mood",artist:"Charlie Parker",note:"The blues as pure elegy. Parker's most vocally direct statement.",vid:"6Wa7El-k3jQ",start:0,end:195},
-  {era:"Monk",title:"Misterioso (Live at Five Spot)",artist:"Thelonious Monk Quartet",note:"A walking blues in 6ths — plain as a field holler, strange as a dream.",vid:"pXTZEG7pixg",start:0,end:385},
-  {title:"Blue Monk (Solo Piano)",artist:"Thelonious Monk",note:"The blues reduced to skeleton, then strangely inhabited.",vid:"jhq874Vg7hM",start:0,end:240},
-  {era:"Mingus",title:"Better Git It — Bass Intro",artist:"Charles Mingus",note:"Mingus bending strings, blue notes as body.",vid:"5UcNcpSUtKs",start:0,end:35},
-  {title:"Better Git It — Booker Ervin Tenor",artist:"Charles Mingus / Booker Ervin",note:"Ervin's tenor — raw, sanctified, the blues as possession.",vid:"5UcNcpSUtKs",start:110,end:215},
-  {title:"Goodbye Pork Pie Hat",artist:"Charles Mingus",note:"Lament for Lester Young. The tenor opening and full arc.",vid:"uHF9Pao0jBc",start:0,end:390},
-  {era:"Coltrane",title:"A Love Supreme Pt. I — Trane Solo",artist:"John Coltrane",note:"Working the 4-note motif into total harmonic saturation.",vid:"TMvbUKqWYEs",start:100,end:467},
-  {title:"A Love Supreme Pt. II — McCoy Piano",artist:"John Coltrane / McCoy Tyner",note:"Blues-rooted pentatonics, voicings pointing elsewhere.",vid:"4cq7CzSC7u0",start:467,end:895},
-  {title:"A Love Supreme Pt. III — Garrison Bass",artist:"John Coltrane / Jimmy Garrison",note:"Unaccompanied bass — pure blues vernacular, arco and pizzicato.",vid:"4cq7CzSC7u0",start:895,end:975},
-  {era:"Albert Ayler",title:"Ghosts: First Variation",artist:"Albert Ayler Trio",note:"Folk melody as launchpad into screaming abstraction. ESP, 1964.",vid:"7oecc6HvxqE",start:0,end:290},
-  {title:"Ghosts: Second Variation",artist:"Albert Ayler Trio",note:"More compressed — the melody barely surfaces before dissolving.",vid:"uJjoJRQ4AXA",start:0,end:270},
-  {title:"Summertime",artist:"Albert Ayler",note:"Gershwin through the wound. Recognizable only as a ghost of itself.",vid:"kIMR17ZEvVo",start:0,end:300},
-  {era:"Ornette Coleman",title:"Lonely Woman",artist:"Ornette Coleman Quartet",note:"Refuses harmonic grammar while remaining devastatingly blues. 1959.",vid:"gElsVNOSOUc",start:0,end:302},
-  {title:"Blues Connotation",artist:"Ornette Coleman",note:"Ornette playing blues directly — and still outside it.",vid:"stp6Vnp3n6s",start:0,end:290},
-  {era:"Medeski Martin & Wood",title:"I Wanna Ride You — Organ Intro",artist:"Medeski Martin & Wood",note:"Pure greasy blues Hammond — the playing that precedes the groove.",vid:"bgOMbNYVBVw",start:0,end:45},
-  {era:"Miles / McLaughlin",title:"Jack Johnson — Right Off",artist:"Miles Davis / John McLaughlin",note:"McLaughlin explodes blues-rock from inside — the entry riff is the statement.",vid:"ZxHDxp0wWMo",start:0,end:285},
-  {title:"A Lotus on Irish Streams (BBC 1972)",artist:"Mahavishnu Orchestra",note:"McLaughlin alone mid-piece — reaching outside modality into blues-feeling.",vid:"eCsKl2hDyFg",start:0,end:600},
-  {title:"A Love Supreme — Chicago 1973",artist:"Santana & McLaughlin",note:"Two guitars on Trane's work. The harmonic ceiling disappears.",vid:"RkOD85tAaH4",start:0,end:600},
-  {era:"Sonny Rollins",title:"Blue 7",artist:"Sonny Rollins",note:"Blues as pure motivic development. One fragment, entire solo. 1956.",vid:"MsMCLjztaOc",start:0,end:694},
-  {era:"Sun Ra",title:"Blues at Midnight",artist:"Sun Ra & His Arkestra",note:"The blues inside the cosmic — grounded and strange. Supersonic Jazz, 1957.",vid:"LHu1rMiwi1k",start:0,end:225},
-  {title:"St. Louis Blues (Solo Piano)",artist:"Sun Ra",note:"Ra alone — the oldest blues standard deconstructed from inside.",vid:"qrILleRYL4s",start:0,end:280},
+  // ── Early Voices (1920s) ──────────────────────────────────────────────────
+  { era:"Early Voices",
+    title:"West End Blues", artist:"Louis Armstrong and His Hot Five",
+    year:1928, album:"Single / OKeh 8597", label:"OKeh Records",
+    personnel:["Louis Armstrong — cornet, vocal","Earl Hines — piano","Zutty Singleton — drums","Fred Robinson — trombone","Jimmy Strong — clarinet","Mancy Cara — banjo"],
+    note:"The opening cadenza — cornet as pure cry, no harmonic anchor.",
+    history:"One of the most important recordings in jazz history. Armstrong's opening cadenza — 18 seconds of unaccompanied cornet — redefined what was possible on a brass instrument. Earl Hines's 'trumpet style' piano and his scat trading with Armstrong at the close are equally revolutionary. Armstrong was 26 years old.",
+    vid:"2anSPJAg3uw", start:0, end:195 },
+
+  { title:"Singin' the Blues", artist:"Bix Beiderbecke & Frankie Trumbauer",
+    year:1927, album:"Single / OKeh 40772", label:"OKeh Records",
+    personnel:["Bix Beiderbecke — cornet","Frankie Trumbauer — C-melody saxophone","Eddie Lang — guitar","Bill Rank — trombone","Don Murray — clarinet","Itzy Riskin — piano","Chauncey Morehouse — drums"],
+    note:"Trumbauer leads, then Bix's cornet chorus reaches past the changes.",
+    history:"Often cited as the first great improvised jazz solo on record. Trumbauer's cool, legato approach on C-melody saxophone directly influenced Lester Young's entire conception. Bix's cornet chorus — harmonically advanced for 1927 — sounds like it was made thirty years later.",
+    vid:"cMjjIPmPxWY", start:65, end:185 },
+
+  { title:"S.O.L. Blues", artist:"Louis Armstrong and His Hot Seven",
+    year:1927, album:"Single / Vocalion 1021", label:"Vocalion Records",
+    personnel:["Louis Armstrong — cornet","Kid Ory — trombone","Johnny Dodds — clarinet","Lil Hardin Armstrong — piano","Johnny St. Cyr — banjo","Pete Briggs — tuba","Baby Dodds — drums"],
+    note:"Vernacular blues coextensive with melody, 1927.",
+    history:"Hot Seven session recorded May 14, 1927. The blues form and the melody are inseparable here — no separation between feeling and structure. Armstrong's development across the three choruses is a textbook of blues phrasing that nobody wrote yet.",
+    vid:"Kz1BVE760ac", start:0, end:190 },
+
+  // ── Swing → Bebop (1930s–1940s) ──────────────────────────────────────────
+  { era:"Swing → Bebop",
+    title:"Blue Lester", artist:"Lester Young",
+    year:1944, album:"Lester Young Trio (Verve compilations)", label:"Signature / Verve",
+    personnel:["Lester Young — tenor saxophone","Johnny Guarnieri — piano","Slam Stewart — bass","Sid Catlett — drums"],
+    note:"Pres at his most vocal — blues that speaks before key and scale.",
+    history:"Young's 'horizontal' approach to melody — phrasing across bar lines, displacing accents, beginning phrases behind the beat — redefined jazz soloing. The blues here is inseparable from speech rhythm. Miles Davis said Young was the first musician he ever loved.",
+    vid:"OPteKhaml_g", start:0, end:210 },
+
+  { title:"D.B. Blues", artist:"Lester Young",
+    year:1945, album:"JATP Vol. 2 / various", label:"Aladdin / Verve",
+    personnel:["Lester Young — tenor saxophone","with Jazz at the Philharmonic rhythm section"],
+    note:"Post-war Young — darker, more interior. The blues as survivor's report.",
+    history:"Written during Young's imprisonment at Fort Gordon, Georgia — D.B. stands for 'detention barracks.' Courtmartialed and imprisoned for marijuana possession in 1945, Young returned from the Army a changed man. The blues from this point forward carries the weight of that experience.",
+    vid:"bE-as3A_Krw", start:0, end:200 },
+
+  { title:"Parker's Mood", artist:"Charlie Parker Quartet",
+    year:1948, album:"Charlie Parker on Savoy (Savoy MG 12079)", label:"Savoy Records",
+    personnel:["Charlie Parker — alto saxophone","John Lewis — piano","Curly Russell — bass","Max Roach — drums"],
+    note:"The blues as pure elegy. Parker's most vocally direct statement.",
+    history:"Recorded August 8, 1948 in a single session. Parker's most emotionally direct blues performance — bop harmonic vocabulary deployed in service of pure feeling rather than speed. John Lewis's piano accompaniment is quietly devastating. On the original take, Miles Davis's spoken outro ('If you're comin' with me, OK; if not, OK') was edited off the released version.",
+    vid:"6Wa7El-k3jQ", start:0, end:195 },
+
+  // ── Sonny Rollins (1956) ──────────────────────────────────────────────────
+  { era:"Sonny Rollins",
+    title:"Blue 7", artist:"Sonny Rollins",
+    year:1956, album:"Saxophone Colossus (Prestige 7079)", label:"Prestige Records",
+    personnel:["Sonny Rollins — tenor saxophone","Tommy Flanagan — piano","Doug Watkins — bass","Max Roach — drums"],
+    note:"Blues as pure motivic development. One fragment, entire solo. 1956.",
+    history:"Gunther Schuller's 1958 analysis of 'Blue 7' in the Jazz Review launched the academic study of jazz improvisation, identifying Rollins's motivic development as analogous to classical thematic composition. Rollins takes a single two-note figure from the melody and transforms it across eleven choruses. Saxophone Colossus was recorded in one session on June 22, 1956.",
+    vid:"MsMCLjztaOc", start:0, end:694 },
+
+  // ── Monk (1958, 1966) ─────────────────────────────────────────────────────
+  { era:"Monk",
+    title:"Misterioso (Live at Five Spot)", artist:"Thelonious Monk Quartet",
+    year:1958, album:"Misterioso (Riverside RLP 279)", label:"Riverside Records",
+    personnel:["Thelonious Monk — piano","Johnny Griffin — tenor saxophone","Ahmed Abdul-Malik — bass","Roy Haynes — drums"],
+    note:"A walking blues in parallel sixths — plain as a field holler, strange as a dream.",
+    history:"Recorded live at the Five Spot Café in August 1958 during Monk's celebrated residency. 'Misterioso' is his most 'simple' composition — a 12-bar blues built on parallel sixths — and in Monk's hands becomes something utterly strange. Griffin's ferocious tenor tears through the changes. This residency introduced Monk to a wider New York audience and transformed his reputation.",
+    vid:"pXTZEG7pixg", start:0, end:385 },
+
+  { title:"Blue Monk (Norway 1966)", artist:"Thelonious Monk",
+    year:1966, album:"Live in Oslo (unissued at time)", label:"NRK broadcast",
+    personnel:["Thelonious Monk — piano (solo)"],
+    note:"The blues reduced to skeleton, then strangely inhabited.",
+    history:"Monk performing his most famous blues composition alone. The notes conventionally described as 'wrong' are the only notes that work — every flattened approach, every displaced accent, every two-fisted chord cluster is exactly right for this music. Monk said: 'The piano ain't got no wrong notes.'",
+    vid:"jhq874Vg7hM", start:0, end:240 },
+
+  // ── Sun Ra (1957–1959) ────────────────────────────────────────────────────
+  { era:"Sun Ra",
+    title:"Blues at Midnight", artist:"Sun Ra and His Arkestra",
+    year:1956, album:"Jazz in Silhouette (Saturn 9956-2-LP)", label:"Saturn Records",
+    personnel:["Sun Ra — piano, arranger","John Gilmore — tenor saxophone","Marshall Allen — alto saxophone","Pat Patrick — baritone saxophone","Julian Priester — trombone","Art Hoyle — trumpet","Ronnie Boykins — bass","William Cochran — drums"],
+    note:"The blues inside the cosmic — grounded and strange. Jazz in Silhouette, 1959.",
+    history:"Jazz in Silhouette was Sun Ra's first major Saturn Records statement — a transitional album between bop and the free cosmic jazz of the 1960s. The blues form here contains harmonic materials that point toward Ra's later interplanetary explorations while remaining rooted in Chicago hard bop. Saturn Records was the first musician-owned jazz label.",
+    vid:"LHu1rMiwi1k", start:0, end:225 },
+
+  { title:"St. Louis Blues (Solo Piano)", artist:"Sun Ra",
+    year:1977, album:"Solo Piano, Vol. 1 (Improvised Arts)", label:"Improvised Arts",
+    personnel:["Sun Ra — piano (solo)"],
+    note:"Ra alone — the oldest blues standard deconstructed from inside.",
+    history:"W.C. Handy's 1914 composition — the most recorded blues song in American music — subjected to Ra's full harmonic deconstruction. The melody is present but displaced, the harmony recontextualized from within. Ra approaches the standard the way a geologist approaches a formation: patient, thorough, looking for what's underneath.",
+    vid:"qrILleRYL4s", start:0, end:280 },
+
+  // ── Ornette Coleman (1959–1960) ───────────────────────────────────────────
+  { era:"Ornette Coleman",
+    title:"Lonely Woman", artist:"Ornette Coleman Quartet",
+    year:1959, album:"The Shape of Jazz to Come (Atlantic 1317)", label:"Atlantic Records",
+    personnel:["Ornette Coleman — alto saxophone","Don Cherry — pocket trumpet","Charlie Haden — bass","Billy Higgins — drums"],
+    note:"Refuses harmonic grammar while remaining devastatingly blues. 1959.",
+    history:"The opening track of free jazz's most important album. No chord changes, no key center, no harmonic ground — yet the blues feeling is absolute. Haden's bass ostinato provides forward motion without harmonic structure. Coleman's melody is one of the most sorrowful things in American music. Leonard Bernstein, hearing this record, reportedly wept.",
+    vid:"gElsVNOSOUc", start:0, end:302 },
+
+  { title:"Blues Connotation", artist:"Ornette Coleman Quartet",
+    year:1960, album:"This Is Our Music (Atlantic 1353)", label:"Atlantic Records",
+    personnel:["Ornette Coleman — alto saxophone","Don Cherry — trumpet","Charlie Haden — bass","Ed Blackwell — drums"],
+    note:"Ornette playing blues directly — and still outside it.",
+    history:"The title is a provocation: this is not blues-adjacent, blues-influenced, or blues-derived — it IS the blues. Yet Coleman's harmolodic approach means no chord changes govern the improvisation. Ed Blackwell's drumming here is explicitly blues-rooted — his New Orleans parade lineage audible in every phrase.",
+    vid:"stp6Vnp3n6s", start:0, end:290 },
+
+  // ── Mingus (1959–1963) ────────────────────────────────────────────────────
+  { era:"Mingus",
+    title:"Better Git It In Your Soul", artist:"Charles Mingus Jazz Workshop",
+    year:1959, album:"Mingus Ah Um (Columbia CL 1370)", label:"Columbia Records",
+    personnel:["Charles Mingus — bass","John Handy — alto saxophone","Shafi Hadi — tenor saxophone","Booker Ervin — tenor saxophone","Jimmy Knepper — trombone","Willie Dennis — trombone","Horace Parlan — piano","Dannie Richmond — drums"],
+    note:"Mingus bending bass strings as body — Ervin's tenor raw and sanctified.",
+    history:"A 6/4 gospel shout built on church music and field hollers. Mingus opens alone, bending bass strings until the sound is almost human. The full band enters in a collective ecstasy that Mingus described as 'the sanctified church plus jazz.' One of the most joyful recordings in American music, made in a single day.",
+    vid:"5UcNcpSUtKs", start:0, end:35 },
+
+  { title:"II B.S.", artist:"Charles Mingus",
+    year:1963, album:"Mingus Mingus Mingus Mingus Mingus (Impulse! A-54)", label:"Impulse! Records",
+    personnel:["Charles Mingus — bass","Booker Ervin — tenor saxophone","Dick Hafer — tenor saxophone","Jaki Byard — piano","Dannie Richmond — drums","Charles McPherson — alto saxophone","Eddie Preston — trumpet","Quentin Jackson — trombone","Don Butterfield — tuba"],
+    note:"G minor blues — free bass intro, then Ervin's tenor burns through the changes.",
+    history:"Mingus establishes the blues foundation alone — unaccompanied bass — before the band enters. Booker Ervin's tenor solo is among the most soulful on record: Texas blues feeling filtered through bop and pointing toward free jazz. The rhythm section's rhythmic displacement under Ervin anticipates the free jazz of the following year.",
+    vid:"w0E1XTqUlCc", start:0, end:289 },
+
+  { title:"Goodbye Pork Pie Hat", artist:"Charles Mingus Jazz Workshop",
+    year:1959, album:"Mingus Ah Um (Columbia CL 1370)", label:"Columbia Records",
+    personnel:["Charles Mingus — bass, composer","John Handy — alto saxophone","Booker Ervin — tenor saxophone","Jimmy Knepper — trombone","Horace Parlan — piano","Dannie Richmond — drums"],
+    note:"Lament for Lester Young. Two tenors — John Handy & Booker Ervin.",
+    history:"Written the night Lester Young died — March 15, 1959 — while Mingus was listening to the radio in a hotel room. The two saxophones represent Young's two voices: the cool early Pres and the darker post-war Young. Joni Mitchell later set words to this melody. One of the great elegies in American music.",
+    vid:"uHF9Pao0jBc", start:0, end:390 },
+
+  // ── Coltrane (1964) ───────────────────────────────────────────────────────
+  { era:"Coltrane",
+    title:"A Love Supreme, Pt. I — Acknowledgement", artist:"John Coltrane Quartet",
+    year:1964, album:"A Love Supreme (Impulse! A-77)", label:"Impulse! Records",
+    personnel:["John Coltrane — tenor saxophone","McCoy Tyner — piano","Jimmy Garrison — bass","Elvin Jones — drums"],
+    note:"Working the 4-note motif into total harmonic saturation.",
+    history:"Recorded December 9, 1964 in a single session. Coltrane develops the four-note 'A Love Supreme' motif — first introduced by Garrison's bass — through 33 variations, building to a chanted vocal. McCoy Tyner's quartal voicings and Elvin Jones's polyrhythmic drumming create a sound that had no precedent. The album sold half a million copies, an extraordinary number for avant-garde jazz.",
+    vid:"TMvbUKqWYEs", start:100, end:467 },
+
+  { title:"A Love Supreme, Pt. II — Resolution", artist:"John Coltrane / McCoy Tyner",
+    year:1964, album:"A Love Supreme (Impulse! A-77)", label:"Impulse! Records",
+    personnel:["John Coltrane — tenor saxophone","McCoy Tyner — piano","Jimmy Garrison — bass","Elvin Jones — drums"],
+    note:"Blues-rooted pentatonics, voicings pointing elsewhere.",
+    history:"Tyner's piano introduction here is one of the landmarks of jazz piano — quartal harmonies that abandon tertian chord structures while remaining deeply blues-rooted. Coltrane's tenor solo builds from pentatonic blues phrases into sheets of sound. The 'Resolution' of the title refers to Coltrane's personal spiritual resolution, not musical resolution in the conventional sense.",
+    vid:"4cq7CzSC7u0", start:467, end:895 },
+
+  { title:"A Love Supreme, Pt. III — Pursuance", artist:"John Coltrane / Jimmy Garrison",
+    year:1964, album:"A Love Supreme (Impulse! A-77)", label:"Impulse! Records",
+    personnel:["Jimmy Garrison — bass (solo introduction)","John Coltrane — tenor saxophone","McCoy Tyner — piano","Elvin Jones — drums"],
+    note:"Garrison's unaccompanied bass — pure blues vernacular, arco and pizzicato.",
+    history:"Garrison's unaccompanied bass introduction to Part III is 79 seconds of pure blues vernacular — arco and pizzicato, call and response with himself, reaching back to field hollers and African rhythm. When the full quartet enters, Elvin Jones's drumming is so complex it sounds like three drummers. Coltrane called this section 'pursuance of God's will.'",
+    vid:"4cq7CzSC7u0", start:895, end:975 },
+
+  // ── Albert Ayler (1964) ───────────────────────────────────────────────────
+  { era:"Albert Ayler",
+    title:"Ghosts: First Variation", artist:"Albert Ayler Trio",
+    year:1964, album:"Spiritual Unity (ESP-Disk ESP 1002)", label:"ESP-Disk",
+    personnel:["Albert Ayler — tenor saxophone","Gary Peacock — bass","Sunny Murray — drums"],
+    note:"Folk melody as launchpad into screaming abstraction. ESP-Disk, 1964.",
+    history:"The first truly free jazz recording without any structural anchors. Ayler takes a simple folk melody — almost nursery-rhyme in its simplicity — and explodes outward into multiphonic screaming, quarter-tone bending, and overblowing that had never been recorded. Sunny Murray's 'textural' drumming abandons time-keeping entirely. Recorded July 10, 1964 at Van Gelder Studio.",
+    vid:"7oecc6HvxqE", start:0, end:290 },
+
+  { title:"Ghosts: Second Variation", artist:"Albert Ayler Trio",
+    year:1964, album:"Spiritual Unity (ESP-Disk ESP 1002)", label:"ESP-Disk",
+    personnel:["Albert Ayler — tenor saxophone","Gary Peacock — bass","Sunny Murray — drums"],
+    note:"More compressed — the melody barely surfaces before dissolving.",
+    history:"The second variation is more violent than the first — the folk melody surfaces only briefly before Ayler tears it apart. Gary Peacock's bass here is almost orchestral in its range, moving between deep pizzicato and sustained arco passages. The record sold perhaps 500 copies on first release; it is now considered one of the most important jazz recordings ever made.",
+    vid:"uJjoJRQ4AXA", start:0, end:270 },
+
+  { title:"Summertime", artist:"Albert Ayler",
+    year:1964, album:"My Name Is Albert Ayler / Witches & Devils", label:"SteepleChase / Freedom",
+    personnel:["Albert Ayler — tenor saxophone","Norman Howard — trumpet","Henry Grimes — bass","Sunny Murray — drums"],
+    note:"Gershwin through the wound. Recognizable only as a ghost of itself.",
+    history:"Gershwin's 1935 lullaby subjected to Ayler's complete transformation. The melody is present only as a ghost — a shape that flickers behind the screaming abstraction. Ayler said he wanted to 'play in the space between the notes.' This is that space. Henry Grimes's bass and Murray's drumming dissolve every rhythmic certainty.",
+    vid:"kIMR17ZEvVo", start:0, end:300 },
+
+  // ── Miles / McLaughlin (1970–1973) ────────────────────────────────────────
+  { era:"Miles / McLaughlin",
+    title:"Jack Johnson — Right Off", artist:"Miles Davis / John McLaughlin",
+    year:1970, album:"A Tribute to Jack Johnson (Columbia KC 30455)", label:"Columbia Records",
+    personnel:["Miles Davis — trumpet","John McLaughlin — electric guitar","Herbie Hancock — electric piano","Michael Henderson — electric bass","Billy Cobham — drums"],
+    note:"McLaughlin explodes blues-rock from inside. The entry riff is the statement.",
+    history:"Assembled by producer Teo Macero from multiple sessions. McLaughlin's entry — the opening guitar riff that starts 'Right Off' — is one of the great moments in electric jazz, blues-rock from completely inside the jazz tradition. Miles called it 'the best rock band in the world.' The record was originally conceived as a documentary soundtrack but became an autonomous masterpiece.",
+    vid:"ZxHDxp0wWMo", start:0, end:285 },
+
+  { title:"A Lotus on Irish Streams", artist:"Mahavishnu Orchestra",
+    year:1973, album:"Between Nothingness & Eternity (Columbia KC 32766)", label:"Columbia Records",
+    personnel:["John McLaughlin — acoustic guitar","Jerry Goodman — violin","Jan Hammer — keyboards","Rick Laird — bass","Billy Cobham — drums"],
+    note:"McLaughlin alone mid-piece — reaching outside modality into blues feeling.",
+    history:"Live recording from a 1973 Central Park concert. McLaughlin's unaccompanied acoustic guitar section is a meditation that reaches toward blues feeling through modal improvisation — the 'Irish streams' connecting Celtic modal tradition with Mississippi blues. The full band re-entry is one of the most powerful in fusion.",
+    vid:"eCsKl2hDyFg", start:0, end:600 },
+
+  { title:"A Love Supreme — Chicago 1973", artist:"Santana & McLaughlin",
+    year:1973, album:"Love Devotion Surrender (Columbia KC 32034) / live", label:"Columbia Records",
+    personnel:["Carlos Santana — electric guitar","John McLaughlin — electric guitar","Larry Young — organ","Billy Cobham — drums","Doug Rauch — bass"],
+    note:"Two guitars on Trane's work. The harmonic ceiling disappears.",
+    history:"Santana and McLaughlin — both devotees of Sri Chinmoy — merged their bands for a tribute to Coltrane. Live in Chicago, 1973. The two guitars find different points of entry into the same devotional space. Cobham's drumming is volcanic. The studio version (Love Devotion Surrender) is controlled; this is not.",
+    vid:"RkOD85tAaH4", start:0, end:600 },
+
+  // ── James Blood Ulmer (1980) ──────────────────────────────────────────────
+  { era:"James Blood Ulmer",
+    title:"Are You Glad to Be in America?", artist:"James Blood Ulmer",
+    year:1980, album:"Are You Glad to Be in America? (Rough Trade ROUGH 28)", label:"Rough Trade",
+    personnel:["James Blood Ulmer — guitar, vocals","Oliver Lake — alto saxophone","David Murray — tenor saxophone","Amin Ali — bass","Cornell Rochester — drums"],
+    note:"Harmolodic blues-funk. Ulmer's guitar jagged, stinging, freed by Ornette.",
+    history:"Ulmer's application of Ornette Coleman's harmolodic theory to blues guitar: rhythm, melody, and harmony treated as equal and simultaneous. The guitar is jagged, bent, stinging — traditional blues feeling with no conventional chord structure beneath it. Lake and Murray's saxophone front line is equal parts free jazz and R&B. One of the great overlooked records of 1980.",
+    vid:"KgkodsMA5n8", start:2230, end:2507 },
+
+  { title:"Pressure", artist:"James Blood Ulmer",
+    year:1980, album:"Freelancing (Columbia FC 37493)", label:"Columbia Records",
+    personnel:["James Blood Ulmer — guitar","David Murray — tenor saxophone","Oliver Lake — alto saxophone","Amin Ali — bass","Cornell Rochester — drums"],
+    note:"With David Murray and Oliver Lake — three voices on blues from outside harmony.",
+    history:"Murray's tenor, Lake's alto, and Ulmer's guitar occupy the same harmolodic space — no one instrument leads, no chord changes govern. The blues feeling is enormous despite the absence of conventional blues structure. This is what Ornette Coleman's harmolodic theory sounds like applied to the raw materials of country blues.",
+    vid:"KpuqFJ-Te7w", start:0, end:228 },
+
+  // ── Sonny Sharrock (1991) ─────────────────────────────────────────────────
+  { era:"Sonny Sharrock",
+    title:"Promises Kept", artist:"Sonny Sharrock",
+    year:1991, album:"Ask the Ages (Enemy EMY 123)", label:"Enemy Records",
+    personnel:["Sonny Sharrock — electric guitar","Pharoah Sanders — tenor saxophone","Elvin Jones — drums","Charnett Moffett — bass"],
+    note:"The blues feeling is immense, the attack volcanic. Ask the Ages, 1991.",
+    history:"Sharrock's final masterpiece, recorded three years before his death. Sanders brings the fire of his 1960s Coltrane work; Jones the thunder of A Love Supreme; Sharrock's guitar is volcanic — blues feeling of seismic power. The intergenerational assembly (Jones was 64; Sharrock 50) feels like a summoning of the entire tradition. Produced by Bill Laswell.",
+    vid:"r-HFL-225h0", start:0, end:584 },
+
+  { title:"Many Mansions", artist:"Sonny Sharrock",
+    year:1991, album:"Ask the Ages (Enemy EMY 123)", label:"Enemy Records",
+    personnel:["Sonny Sharrock — electric guitar","Pharoah Sanders — tenor saxophone","Elvin Jones — drums","Charnett Moffett — bass"],
+    note:"Sharrock at his most lyrical and blue. Elvin Jones driving underneath.",
+    history:"Sharrock's most lyrical and searching performance on the record. The title comes from John 14:2 — 'In my Father's house are many mansions.' Jones's cymbal work here, especially his use of the ride bell, is unlike anything else in his catalogue. Sanders's soprano saxophone and Sharrock's guitar trade the melody back and forth across the barline.",
+    vid:"1TYiOhMEKzs", start:0, end:580 },
+
+  // ── Zorn / Frisell / Lewis (1992) ─────────────────────────────────────────
+  { era:"Zorn / Frisell / Lewis",
+    title:"Blue Minor", artist:"John Zorn / Bill Frisell / George Lewis",
+    year:1992, album:"More News for Lulu (hat ART 6066)", label:"hat ART",
+    personnel:["John Zorn — alto saxophone","Bill Frisell — guitar","George Lewis — trombone"],
+    note:"Hard bop blues — Frisell's guitar the blues voice, oblique and aching.",
+    history:"Piano-less trio covering Kenny Dorham's hard bop blues composition. Zorn, Frisell, and Lewis deconstruct the changes with total technical fluency while remaining outside conventional bop. Frisell's guitar is the blues voice — oblique, aching, country-inflected in a downtown New York context. The original News for Lulu (1987) was studio; this is a 1991 live performance.",
+    vid:"Tf9lv94oNsg", start:0, end:364 },
+
+  // ── Medeski Martin & Wood ─────────────────────────────────────────────────
+  { era:"Medeski Martin & Wood",
+    title:"Last Chance to Dance Trance (Perhaps)", artist:"Medeski Martin & Wood",
+    year:1994, album:"Friday Afternoon in the Universe (Gramavision R2 79516)", label:"Gramavision",
+    personnel:["John Medeski — organ, piano, keyboards","Billy Martin — drums","Chris Wood — bass"],
+    note:"Medeski's organ at its most blues-saturated — slow build through gospel and soul.",
+    history:"MMW's second album and their first to fully develop the blues-organ trio format. Medeski's Hammond B-3 playing here is in explicit dialogue with the Booker T & the MGs tradition — deep Memphis soul — while the harmonic language points toward free jazz. The slow build structure is gospel-derived: call and response that grows toward collective ecstasy.",
+    vid:"qxSFlooNldQ", start:0, end:456 },
+
+  { title:"I Wanna Ride You — Organ Intro", artist:"Medeski Martin & Wood",
+    year:1995, album:"Shack-man (Gramavision R2 79517)", label:"Gramavision",
+    personnel:["John Medeski — organ","Billy Martin — drums","Chris Wood — bass"],
+    note:"Pure greasy blues Hammond — the playing that precedes the groove.",
+    history:"The organ introduction to 'I Wanna Ride You' is Medeski at his most nakedly blues-saturated — pure greasy Hammond before the funk groove enters. The instrument (Hammond B-3 through a Leslie cabinet) is the instrument of the sanctified church and the roadhouse simultaneously. This is the roadhouse.",
+    vid:"bgOMbNYVBVw", start:0, end:45 },
+
+  // ── Scofield ──────────────────────────────────────────────────────────────
+  { era:"Scofield",
+    title:"A Go Go", artist:"Medeski Scofield Martin & Wood",
+    year:1998, album:"A Go Go (Verve 314 557 523)", label:"Verve Records",
+    personnel:["John Scofield — electric guitar","John Medeski — organ, keyboards","Billy Martin — drums","Chris Wood — bass"],
+    note:"Scofield's blues-rock guitar over Medeski's organ.",
+    history:"The Scofield-MMW collaboration put the guitar-organ quartet format back on the jazz map. Scofield's blues-rock vocabulary — country blues filtered through decades of jazz and funk — is deployed over Medeski's organ and Wood's bass in something that sounds like a missing link between the Allman Brothers and Ornette Coleman. Produced by John Scofield.",
+    vid:"LODBiOPrbCE", start:0, end:373 },
+
+  { title:"Human Nature / You're Under Arrest", artist:"Miles Davis / John Scofield",
+    year:1984, album:"You're Under Arrest (Columbia FC 40023)", label:"Columbia Records",
+    personnel:["Miles Davis — trumpet","John Scofield — guitar","Robert Irving III — synthesizers","Darryl Jones — bass","Al Foster — drums","Vince Wilburn Jr. — drums"],
+    note:"Scofield's blues vocabulary inside Miles's electric band.",
+    history:"Miles's late-career electric period deployed Scofield as his primary guitar voice. Here Scofield's blues vocabulary — rooted in country blues and filtered through bop and jazz-rock — finds its most searching context. Miles's trumpet playing in this period is so spare that the spaces between notes carry as much weight as the notes themselves.",
+    vid:"p2HY463xLyA", start:0, end:267 },
+
+  // ── Julian Lage ───────────────────────────────────────────────────────────
+  { era:"Julian Lage",
+    title:"Harlem Blues", artist:"Julian Lage",
+    year:2016, album:"Arclight (Mack Avenue MAC 1115)", label:"Mack Avenue Records",
+    personnel:["Julian Lage — electric guitar (Telecaster)","Jorge Roeder — bass","Dave King — drums"],
+    note:"Pre-bop blues on Telecaster — rooted in Muddy Waters.",
+    history:"Lage recorded 'Harlem Blues' as a showcase for his connection to American roots music — pre-bop blues on a Fender Telecaster. The guitar sound — dry, twangy, resonant — quotes Muddy Waters, T-Bone Walker, and Charlie Christian simultaneously. One of Lage's most rootsy recordings, by one of jazz's most technically complete guitarists.",
+    vid:"eTzz-HGcFDA", start:0, end:201 },
+
+  // ── Sex Mob ───────────────────────────────────────────────────────────────
+  { era:"Sex Mob",
+    title:"House of the Rising Sun", artist:"Sex Mob (Steven Bernstein)",
+    year:1998, album:"Din of Inequity (Knitting Factory KFW 220)", label:"Knitting Factory Works",
+    personnel:["Steven Bernstein — slide trumpet","Briggan Krauss — alto saxophone","Tony Scherr — bass","Kenny Wollesen — drums"],
+    note:"The oldest blues standard through Bernstein's slide trumpet.",
+    history:"'The Rising Sun Blues' predates recorded music — versions appear in American folk collections from the early 1900s. The Animals' 1964 rock version is better known than any jazz interpretation. Bernstein's slide trumpet takes the melody back to its pre-rock identity: a New Orleans blues lament. The slide technique places this between W.C. Handy and the Delta.",
+    vid:"x6Hv8s6JUnk", start:0, end:428 },
+
+  // ── Marc Ribot ────────────────────────────────────────────────────────────
+  { era:"Marc Ribot",
+    title:"Spirits (Ayler Tribute)", artist:"Marc Ribot's Spiritual Unity",
+    year:2005, album:"Spiritual Unity (Pi Recordings PI18)", label:"Pi Recordings",
+    personnel:["Marc Ribot — electric guitar","Henry Grimes — bass","Chad Taylor — drums"],
+    note:"Guitar as screaming horn, the blues folded into free abstraction.",
+    history:"Ribot revisits the Albert Ayler repertoire with Henry Grimes — who played on the original 1964 Spiritual Unity sessions, making this a direct intergenerational link. The guitar does what Ayler's saxophone did: takes folk melody as a point of departure and tears outward. Grimes, who had largely withdrawn from music, returned to active performance in 2002 after 35 years.",
+    vid:"wec8pWA4-SE", start:557, end:1062 },
+
+  { title:"Invocation — Live Vision Festival 2007", artist:"Marc Ribot's Spiritual Unity",
+    year:2007, album:"Live at the Vision Festival (Pi Recordings PI25)", label:"Pi Recordings",
+    personnel:["Marc Ribot — electric guitar","Henry Grimes — bass","Chad Taylor — drums"],
+    note:"Guitar bends country blues into avant-garde prayer.",
+    history:"Recorded live at the Vision Festival XII, June 19, 2007. The Vision Festival, founded by bassist William Parker and dancer Patricia Nicholson, is the primary annual showcase for free jazz. This performance captures Ribot in full flight — country blues bending into abstraction in real time, with Grimes's arco bass creating a drone beneath.",
+    vid:"UhEF9HlKlkU", start:0, end:560 },
+
+  // ── Loren Connors ─────────────────────────────────────────────────────────
+  { era:"Loren Connors",
+    title:"Blues No. 1", artist:"Loren Connors",
+    year:1995, album:"Blues: The 'Dark Paintings' of Mark Rothko", label:"Daydream",
+    personnel:["Loren Mazzacane Connors — electric guitar (solo)"],
+    note:"Blues reduced to pure tone and silence. Rothko's color field in sound.",
+    history:"The entire album is dedicated to Rothko's late dark paintings — the nearly-black canvases Rothko made in the last years of his life, before his 1970 suicide. Connors's approach: a single note, a pause, another note. The blues as pure presence and absence. Every note is placed with the deliberateness of a brushstroke. Nothing is wasted. Nothing is hurried.",
+    vid:"fTiQqkqfPpM", start:0, end:198 },
+
+  { title:"Blue Ghost Blues", artist:"Haunted House (Loren Connors & Suzanne Langille)",
+    year:1997, album:"Blue Ghost Blues (Daydream)", label:"Daydream",
+    personnel:["Loren Mazzacane Connors — electric guitar","Suzanne Langille — voice"],
+    note:"With Suzanne Langille's voice — the blues as ghost music.",
+    history:"Connors and Langille's duo work is among the most quietly devastating in American music. Langille's voice sits between speech and singing; Connors's guitar is barely present — single notes in silence. The blues tradition understood that ghosts are real. This is music that takes that seriously. 'Blue Ghost Blues' is the last track on the album and feels like a conclusion to something enormous.",
+    vid:"AAxCCqqHItw", start:0, end:649 },
 ];
 
+// ── YouTube IFrame API ────────────────────────────────────────────────────────
+let ytPlayer = null;
+let ytReady = false;
+let pendingLoad = null;
 let cur = -1;
-let timer = null;
+let isPlaying = false;
+let trackStart = 0, trackEnd = 0;
+let autoTimer = null;
 
-function fmt(s) {
-  const m = Math.floor(s/60), sec = s%60;
-  return m+":"+String(sec).padStart(2,"0");
+window.onYouTubeIframeAPIReady = function() {
+  ytPlayer = new YT.Player('youtube-player', {
+    height:'1', width:'1',
+    playerVars:{ autoplay:0, controls:0, rel:0, fs:0 },
+    events:{
+      onReady: () => {
+        ytReady = true;
+        if (pendingLoad) { const p = pendingLoad; pendingLoad = null; loadVideo(p.vid, p.start, p.end); }
+      },
+      onStateChange: (e) => {
+        if (e.data === YT.PlayerState.ENDED) advanceTrack();
+      },
+      onError: (e) => {
+        setNpStatus('⚠ Video unavailable (ID: ' + (cur >= 0 ? tracks[cur].vid : '?') + ')');
+        document.getElementById('play-btn').textContent = '▶ Play';
+        isPlaying = false;
+        vizPlaying = false;
+      }
+    }
+  });
+};
+
+function loadVideo(vid, start, end) {
+  if (!ytReady) { pendingLoad = {vid, start, end}; return; }
+  if (vid === 'TBD') { setNpStatus('⚠ Video not yet assigned'); return; }
+  trackStart = start; trackEnd = end;
+  ytPlayer.loadVideoById({ videoId: vid, startSeconds: start, endSeconds: end });
+  if (autoTimer) clearTimeout(autoTimer);
+  autoTimer = setTimeout(advanceTrack, (end - start) * 1000 + 2000);
 }
 
+function advanceTrack() {
+  if (cur < tracks.length - 1) play(cur + 1);
+  else { isPlaying = false; vizPlaying = false; document.getElementById('play-btn').textContent = '▶ Play'; }
+}
+
+function setNpStatus(msg) { /* used for errors */ }
+
+// ── Progress polling ──────────────────────────────────────────────────────────
+setInterval(() => {
+  if (!isPlaying || !ytReady || !ytPlayer?.getCurrentTime) return;
+  const absTime = ytPlayer.getCurrentTime();
+  if (!absTime) return;
+  const pos = absTime - trackStart;
+  const dur = trackEnd - trackStart;
+  const frac = Math.max(0, Math.min(1, pos / dur));
+  document.getElementById('progress-bar-fill').style.width = (frac * 100) + '%';
+  document.getElementById('time-cur').textContent = fmt(Math.max(0, pos));
+  document.getElementById('time-rem').textContent = '-' + fmt(Math.max(0, dur - pos));
+}, 250);
+
+function fmt(s) {
+  s = Math.max(0, Math.floor(s));
+  return Math.floor(s/60) + ':' + String(s%60).padStart(2,'0');
+}
+
+// ── Play / Pause / Nav ────────────────────────────────────────────────────────
+function play(i) {
+  cur = i;
+  const t = tracks[i];
+  document.querySelectorAll('.track').forEach((el,j) => el.classList.toggle('active', j===i));
+  document.getElementById(`tr${i}`)?.scrollIntoView({behavior:'smooth', block:'nearest'});
+  document.getElementById('np-title').textContent = t.title;
+  document.getElementById('np-artist').textContent = t.artist;
+  document.getElementById('np-year-album').textContent = t.year + (t.album ? '  ·  ' + t.album : '');
+  document.getElementById('personnel-list').innerHTML = t.personnel.map(p=>`<div>${p}</div>`).join('');
+  document.getElementById('history-text').textContent = t.history || '';
+  document.getElementById('track-counter').textContent = (i+1) + ' / ' + tracks.length;
+  document.getElementById('play-btn').textContent = '‖ Pause';
+  // era hue
+  const hues = {'Early Voices':35,'Swing → Bebop':28,'Sonny Rollins':22,'Monk':270,'Sun Ra':290,'Ornette Coleman':200,'Mingus':15,'Coltrane':225,'Albert Ayler':210,'Miles / McLaughlin':158,'James Blood Ulmer':310,'Sonny Sharrock':30,'Zorn / Frisell / Lewis':185,'Medeski Martin & Wood':115,'Scofield':100,'Julian Lage':42,'Sex Mob':355,'Marc Ribot':262,'Loren Connors':235};
+  vizTargetHue = hues[t.era || t.title] ?? 220;
+  isPlaying = true;
+  vizPlaying = true;
+  loadVideo(t.vid, t.start, t.end);
+  buildQueue();
+}
+
+function togglePlay() {
+  if (cur < 0) { play(0); return; }
+  if (isPlaying) {
+    ytPlayer?.pauseVideo();
+    isPlaying = false; vizPlaying = false;
+    document.getElementById('play-btn').textContent = '▶ Play';
+    if (autoTimer) { clearTimeout(autoTimer); autoTimer = null; }
+  } else {
+    ytPlayer?.playVideo();
+    isPlaying = true; vizPlaying = true;
+    document.getElementById('play-btn').textContent = '‖ Pause';
+    const remaining = trackEnd - (ytPlayer?.getCurrentTime?.() || trackStart);
+    autoTimer = setTimeout(advanceTrack, remaining * 1000 + 2000);
+  }
+}
+
+function prevTrack() { if (cur > 0) play(cur - 1); }
+function nextTrack() { if (cur < tracks.length - 1) play(cur + 1); }
+
+function seek(e) {
+  if (cur < 0 || !ytReady) return;
+  const rect = e.currentTarget.getBoundingClientRect();
+  const frac = Math.max(0, Math.min(1, (e.clientX - rect.left) / rect.width));
+  const seekTo = trackStart + frac * (trackEnd - trackStart);
+  ytPlayer?.seekTo(seekTo, true);
+  if (!isPlaying) { ytPlayer?.playVideo(); isPlaying = true; vizPlaying = true; document.getElementById('play-btn').textContent = '‖ Pause'; }
+  if (autoTimer) clearTimeout(autoTimer);
+  autoTimer = setTimeout(advanceTrack, (trackEnd - seekTo) * 1000 + 2000);
+}
+
+// ── Visualizer ────────────────────────────────────────────────────────────────
+const canvas = document.getElementById('viz-canvas');
+const ctx = canvas.getContext('2d');
+let vizTime = 0;
+let vizPlaying = false;
+let vizHue = 220;
+let vizTargetHue = 220;
+let particles = [];
+let lastTs = 0;
+
+function resizeCanvas() {
+  const r = canvas.getBoundingClientRect();
+  canvas.width = Math.round(r.width * devicePixelRatio);
+  canvas.height = Math.round(r.height * devicePixelRatio);
+}
+resizeCanvas();
+window.addEventListener('resize', resizeCanvas);
+
+function drawViz(ts) {
+  requestAnimationFrame(drawViz);
+  const dt = Math.min(ts - (lastTs||ts), 50);
+  lastTs = ts;
+  const speed = vizPlaying ? 1.0 : 0.18;
+  vizTime += dt * speed;
+  vizHue += (vizTargetHue - vizHue) * 0.008;
+  const t = vizTime / 1000;
+
+  const W = canvas.width, H = canvas.height;
+  const cx = W/2, cy = H/2;
+  const R = Math.min(W, H) * 0.30;
+
+  // Trail
+  ctx.fillStyle = 'rgba(6,8,16,0.18)';
+  ctx.fillRect(0, 0, W, H);
+
+  // ── Spiral arms ──
+  for (let arm = 0; arm < 3; arm++) {
+    const armOff = (arm / 3) * Math.PI * 2;
+    ctx.beginPath();
+    for (let i = 0; i <= 80; i++) {
+      const p = i / 80;
+      const angle = p * Math.PI * 3.5 + t * 0.25 + armOff;
+      const r = p * R * 0.85;
+      const x = cx + Math.cos(angle) * r;
+      const y = cy + Math.sin(angle) * r;
+      i===0 ? ctx.moveTo(x,y) : ctx.lineTo(x,y);
+    }
+    const alpha = 0.12 + Math.sin(t * 0.7 + arm) * 0.06;
+    ctx.strokeStyle = `hsla(${vizHue + arm*20},75%,65%,${alpha})`;
+    ctx.lineWidth = 1.5;
+    ctx.stroke();
+  }
+
+  // ── Rotating dot rings ──
+  [
+    { r: R*0.45, n: 10, speed:  0.20, size: 2.2, sat: 80 },
+    { r: R*0.70, n: 18, speed: -0.14, size: 1.8, sat: 70 },
+    { r: R*0.92, n: 28, speed:  0.08, size: 1.4, sat: 60 },
+  ].forEach(({ r, n, speed, size, sat }, ri) => {
+    const base = t * speed;
+    for (let i = 0; i < n; i++) {
+      const angle = (i/n) * Math.PI*2 + base;
+      const wave = Math.sin(t*1.8 + i*0.6 + ri) * r * 0.06;
+      const rr = r + wave;
+      const x = cx + Math.cos(angle)*rr;
+      const y = cy + Math.sin(angle)*rr;
+      const pulse = 0.5 + Math.sin(t*2.4 + i*0.4)*0.35;
+      const h = (vizHue + i*(360/n)*0.15 + ri*25) % 360;
+      ctx.beginPath();
+      ctx.arc(x, y, size*pulse, 0, Math.PI*2);
+      ctx.fillStyle = `hsla(${h},${sat}%,68%,${0.45+pulse*0.35})`;
+      ctx.fill();
+    }
+  });
+
+  // ── Waveform ring ──
+  const wN = 160;
+  ctx.beginPath();
+  for (let i = 0; i <= wN; i++) {
+    const angle = (i/wN)*Math.PI*2 - Math.PI/2;
+    const w1 = Math.sin(t*1.3 + i*0.28)*0.14;
+    const w2 = Math.sin(t*2.1 + i*0.55)*0.07;
+    const w3 = Math.sin(t*0.6 + i*0.12)*0.04;
+    const rr = R*0.60 * (1 + w1 + w2 + w3);
+    const x = cx + Math.cos(angle)*rr;
+    const y = cy + Math.sin(angle)*rr;
+    i===0 ? ctx.moveTo(x,y) : ctx.lineTo(x,y);
+  }
+  ctx.closePath();
+  ctx.strokeStyle = `hsla(${vizHue},72%,62%,0.55)`;
+  ctx.lineWidth = 1.5;
+  ctx.stroke();
+
+  // ── Inner waveform ──
+  ctx.beginPath();
+  for (let i = 0; i <= wN; i++) {
+    const angle = (i/wN)*Math.PI*2 - Math.PI/2;
+    const w1 = Math.sin(t*2.5 - i*0.35)*0.18;
+    const w2 = Math.sin(t*1.1 + i*0.7)*0.08;
+    const rr = R*0.38 * (1 + w1 + w2);
+    const x = cx + Math.cos(angle)*rr;
+    const y = cy + Math.sin(angle)*rr;
+    i===0 ? ctx.moveTo(x,y) : ctx.lineTo(x,y);
+  }
+  ctx.closePath();
+  ctx.strokeStyle = `hsla(${(vizHue+40)%360},65%,70%,0.35)`;
+  ctx.lineWidth = 1.2;
+  ctx.stroke();
+
+  // ── Central glow ──
+  const gPulse = 0.55 + Math.sin(t*1.1)*0.3 + Math.sin(t*2.3)*0.1;
+  const gR = R * 0.22 * gPulse;
+  const grad = ctx.createRadialGradient(cx,cy,0,cx,cy,gR);
+  grad.addColorStop(0, `hsla(${vizHue+15},95%,85%,0.9)`);
+  grad.addColorStop(0.4, `hsla(${vizHue},85%,60%,0.4)`);
+  grad.addColorStop(0.8, `hsla(${vizHue},75%,45%,0.15)`);
+  grad.addColorStop(1, 'hsla(0,0%,0%,0)');
+  ctx.fillStyle = grad;
+  ctx.beginPath(); ctx.arc(cx,cy,gR,0,Math.PI*2); ctx.fill();
+
+  // Outer halo
+  const hR = R * 1.1 * (0.9 + Math.sin(t*0.4)*0.1);
+  const hGrad = ctx.createRadialGradient(cx,cy,R*0.7,cx,cy,hR);
+  hGrad.addColorStop(0, `hsla(${vizHue},60%,40%,0)`);
+  hGrad.addColorStop(0.5, `hsla(${vizHue},55%,35%,0.08)`);
+  hGrad.addColorStop(1, 'hsla(0,0%,0%,0)');
+  ctx.fillStyle = hGrad;
+  ctx.beginPath(); ctx.arc(cx,cy,hR,0,Math.PI*2); ctx.fill();
+
+  // ── Particles ──
+  const spawnRate = vizPlaying ? 0.5 : 0.08;
+  if (Math.random() < spawnRate) {
+    const angle = Math.random()*Math.PI*2;
+    const spR = R * (0.1 + Math.random()*0.35);
+    particles.push({
+      x: cx + Math.cos(angle)*spR,
+      y: cy + Math.sin(angle)*spR,
+      vx: Math.cos(angle)*(0.4 + Math.random()*2.2) * (vizPlaying ? 1 : 0.3),
+      vy: Math.sin(angle)*(0.4 + Math.random()*2.2) * (vizPlaying ? 1 : 0.3) - (vizPlaying ? 0.6 : 0.1),
+      life: 1,
+      hue: vizHue + (Math.random()-0.5)*50,
+      size: 1 + Math.random()*2.5,
+    });
+  }
+  particles = particles.filter(p => p.life > 0);
+  particles.forEach(p => {
+    p.x += p.vx; p.y += p.vy;
+    p.vx *= 0.97; p.vy *= 0.97;
+    p.life -= vizPlaying ? 0.016 : 0.004;
+    ctx.beginPath();
+    ctx.arc(p.x, p.y, Math.max(0.1, p.size*p.life), 0, Math.PI*2);
+    ctx.fillStyle = `hsla(${p.hue},82%,68%,${p.life*0.75})`;
+    ctx.fill();
+  });
+}
+requestAnimationFrame(drawViz);
+
+// ── Build UI ──────────────────────────────────────────────────────────────────
 function buildList() {
-  const tl = document.getElementById("tracklist");
-  let html = "", lastEra = null;
+  const tl = document.getElementById('tracklist');
+  let html = '', lastEra = null;
   tracks.forEach((t,i) => {
     if (t.era && t.era !== lastEra) {
       html += `<div class="era">${t.era}</div>`;
       lastEra = t.era;
     }
+    const dur = (t.end||0)-(t.start||0);
     html += `<div class="track" id="tr${i}" onclick="play(${i})">
       <div class="track-num">${i+1}</div>
       <div class="track-info">
         <div class="track-title">${t.title}</div>
-        <div class="track-artist">${t.artist}</div>
-        <div class="track-note">${t.note||""}</div>
+        <div class="track-meta">${t.artist}${t.year ? ' · ' + t.year : ''}</div>
+        <div class="track-note">${t.note||''}</div>
       </div>
-      <div class="track-dur">${fmt(t.end-t.start)}</div>
+      <div class="track-dur">${fmt(dur)}</div>
     </div>`;
   });
   tl.innerHTML = html;
-  document.getElementById("track-counter").textContent = `— / ${tracks.length}`;
+  document.getElementById('track-counter').textContent = `— / ${tracks.length}`;
 }
 
 function buildQueue() {
-  const q = document.getElementById("queue");
+  const q = document.getElementById('queue');
   let html = '<div class="queue-label">Up Next</div>';
-  const slice = tracks.slice(cur+1, cur+9);
-  slice.forEach((t,i) => {
+  tracks.slice(cur+1, cur+8).forEach((t,i) => {
     const idx = cur+1+i;
     html += `<div class="queue-item" onclick="play(${idx})">
       <div class="qi-title">${t.title}</div>
       <div class="qi-artist">${t.artist.split(/[\/,]/)[0].trim()}</div>
     </div>`;
   });
-  if (!slice.length) html += '<div class="queue-item"><div class="qi-title" style="color:#3a3028">End of playlist</div></div>';
+  if (!tracks.slice(cur+1, cur+8).length)
+    html += '<div class="queue-item"><div class="qi-title" style="opacity:0.4">End of playlist</div></div>';
   q.innerHTML = html;
 }
-
-function play(i) {
-  if (timer) clearTimeout(timer);
-  cur = i;
-  const t = tracks[i];
-
-  document.querySelectorAll(".track").forEach((el,j) => el.classList.toggle("active", j===i));
-  document.getElementById(`tr${i}`).scrollIntoView({behavior:"smooth",block:"nearest"});
-
-  document.getElementById("np-title").textContent = t.title;
-  document.getElementById("np-artist").textContent = t.artist;
-  document.getElementById("np-note").textContent = t.note||"";
-  document.getElementById("ts-start").textContent = fmt(t.start);
-  document.getElementById("ts-end").textContent = fmt(t.end);
-  document.getElementById("ts-dur").textContent = fmt(t.end-t.start);
-  document.getElementById("track-counter").textContent = `${i+1} / ${tracks.length}`;
-
-  const src = `https://www.youtube.com/embed/${t.vid}?start=${t.start}&end=${t.end}&autoplay=1&rel=0&modestbranding=1`;
-  document.getElementById("video-box").innerHTML = `<iframe src="${src}" allow="autoplay; encrypted-media" allowfullscreen></iframe>`;
-
-  timer = setTimeout(() => { if (cur < tracks.length-1) play(cur+1); }, (t.end-t.start)*1000+1500);
-  buildQueue();
-}
-
-function prev()   { if (cur > 0) play(cur-1); }
-function next()   { if (cur < tracks.length-1) play(cur+1); }
-function replay() { if (cur >= 0) play(cur); }
 
 buildList();
 buildQueue();
 </script>
+
+<!-- Load YouTube IFrame API last -->
+<script src="https://www.youtube.com/iframe_api"></script>
 </body>
 </html>
